@@ -650,12 +650,12 @@ html:not(.ow) body:not(.ow):not(:has(.ow)) #app header{background:radial-gradien
 <section id="p-i" class="hide">
   <div class="card dutycard"><div class="dw"><label for="duty">On duty</label><input id="duty" placeholder="Name of seller on duty this date" maxlength="40" autocomplete="off"></div></div>
   <div class="empty" style="margin:-4px 4px 14px">Saved with the date shown at the top and kept in History for security.</div>
-  <div class="seg" id="catSeg"><button type="button" data-c="0" class="on">Food<span class="n"></span></button><button type="button" data-c="1">Sauces<span class="n"></span></button><button type="button" data-c="2">Drinks<span class="n"></span></button><button type="button" data-c="3">Supplies<span class="n"></span></button></div>
+  <div class="seg" id="catSeg"><button type="button" data-c="0" class="on">Meat<span class="n"></span></button><button type="button" data-c="1">Veggies<span class="n"></span></button><button type="button" data-c="2">Sauces<span class="n"></span></button><button type="button" data-c="3">Supplies<span class="n"></span></button></div>
   <div class="invbar"><div class="tiles" id="chips"></div><button type="button" id="addToggle">+ Add item</button></div>
   <div class="isearch"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="isearch" type="search" placeholder="Search item" autocomplete="off" aria-label="Search item"></div>
   <div class="card addbox hide" id="addCard"><h3>Add new item</h3>
     <input id="newName" placeholder="Item name (e.g. Mustard)" maxlength="40">
-    <select id="newCat"><option value="0">Food &amp; Sides</option><option value="1">Sauces &amp; Toppings</option><option value="2">Drinks &amp; Ice</option><option value="3">Packaging &amp; Supplies</option></select>
+    <select id="newCat"><option value="0">Meat &amp; Bread</option><option value="1">Veggies</option><option value="2">Sauces</option><option value="3">Packaging &amp; Supplies</option></select>
     <button class="btn main full" id="addBtn">Add item</button><div id="addmsg"></div></div>
   <div id="cats" data-c="0"></div>
   <div class="empty" style="padding:0 4px 14px">Tap a status button to change it (Good → Low → Out). Type only the exact amount in the box, such as 3 pcs, 2 kg or 1/2 container.</div>
@@ -734,18 +734,33 @@ var ITEMS=[
 ];
 var GROUPS=["Shawarma (unlimited cheese)","Fries & Drinks","Fries ala carte (Cheese, BBQ or Sour Cream)"];
 var SIZES=[1];
-var CATS=["Food & Sides","Sauces & Toppings","Drinks & Ice","Packaging & Supplies"];
-var CATSUB=["Meat, fries, snacks, buns, pita, rice and oil","Sauces, dips and fresh toppings","Cups, straws, ice and iced tea","Bowls, boxes, bags, utensils and tissue"];
+var CATS=["Meat & Bread","Veggies","Sauces","Packaging & Supplies"];
+var CATSUB=["Meat by the kilo (estimate), buns and pita","Fresh toppings","Spicy, cheese and garlic sauces","Bowls, bags, boxes, spoons and paper"];
 var DEFAULT=[
- [0,"Fries","","g","","g"],[0,"Nuggets","","g","","g"],[0,"Cheese Stick","","g","","g"],[0,"Hotdog","","g","","g"],
- [0,"Cheese","","g","","g"],[0,"Nachos","","g","","g"],[0,"Buns","","g","","g"],[0,"Pita","","g","","g"],
- [0,"Rice","","g","","g"],[0,"Cooking Oil","","g","","g"],
- [1,"Spicy Sauce","","g","","g"],[1,"Cheese Sauce","","g","","g"],[1,"Garlic Sauce","","g","","g"],
- [1,"BBQ Sauce","","g","","g"],[1,"Sour Cream","","g","","g"],[1,"Onion","","g","","g"],[1,"Cucumber","","g","","g"],
- [2,"Ice","","g","","g"],[2,"Red Iced Tea","","g","","g"],[2,"Cups 22oz","","g","","g"],[2,"Cups 220cc","","g","","g"],[2,"Straw","","g","","g"],
- [3,"Bowl","","g","","g"],[3,"Tiny Sando Bag","","g","","g"],[3,"Spaghetti Box","","g","","g"],
- [3,"Styro","","g","","g"],[3,"Spoon","","g","","g"],[3,"Tissue","","g","","g"]
+ [0,"Meat (by kilo, estimate)","","g","","g"],[0,"Buns","","g","","g"],[0,"Large Pita","","g","","g"],[0,"Jumbo Pita","","g","","g"],
+ [1,"Cucumber","","g","","g"],[1,"Cabbage","","g","","g"],[1,"Onion","","g","","g"],[1,"Tomato","","g","","g"],
+ [2,"Spicy Sauce","","g","","g"],[2,"Cheese Sauce","","g","","g"],[2,"Garlic Sauce","","g","","g"],
+ [3,"Rice Bowl","","g","","g"],[3,"Counter Bag","","g","","g"],[3,"Tiny Sando Bag","","g","","g"],[3,"Rice Box/Styro","","g","","g"],[3,"Spag Box","","g","","g"],[3,"Spoon","","g","","g"],[3,"OS Paper","","g","","g"]
 ];
+/* inventory layout v2: carries stock values over by item name, relabels older records */
+var IV_ALIAS={"spaghetti box":"spag box","styro":"rice box/styro","bowl":"rice bowl","meat":"meat (by kilo, estimate)","cups 22oz":"","cups 220cc":""};
+var IV_OLDC={0:0,1:2,2:3,3:3};
+function invFix(d){
+  if(!d||!d.inv||d.iv===2)return d;
+  var old=d.inv;
+  var byName={};old.forEach(function(it){var n=String(it.n||"").toLowerCase();byName[IV_ALIAS[n]!==undefined?IV_ALIAS[n]:n]=it});
+  var used={},out=DEFAULT.map(function(r,i){var o=byName[r[1].toLowerCase()];if(o)used[String(o.n||"").toLowerCase()]=1;
+    return o?{id:i,c:r[0],n:r[1],a:o.a||{t:"",s:"g"},b:o.b||{t:"",s:"g"}}:{id:i,c:r[0],n:r[1],a:{t:r[2],s:r[3]},b:{t:r[4],s:r[5]}}});
+  var nx=out.length;
+  old.forEach(function(it){var n=String(it.n||"").toLowerCase(),k=IV_ALIAS[n]!==undefined?IV_ALIAS[n]:n;
+    if(byName[k]===it&&out.some(function(x){return x.n.toLowerCase()===k}))return;
+    var has=(it.a&&it.a.t)||(it.b&&it.b.t);
+    if(has)out.push({id:nx++,c:IV_OLDC[it.c]!==undefined?IV_OLDC[it.c]:3,n:it.n,a:it.a,b:it.b})});
+  d.inv=out;d.iv=2;return d;
+}
+function invFixAll(){var td=fmt(new Date());Object.keys(S.days).forEach(function(k){var d=S.days[k];if(!d||!d.inv||d.iv===2)return;
+  if(k>=td)invFix(d);
+  else{d.inv.forEach(function(it){var n=String(it.n||"").toLowerCase(),nk=IV_ALIAS[n]!==undefined?IV_ALIAS[n]:n,m=DEFAULT.filter(function(r){return r[1].toLowerCase()===nk})[0];it.c=m?m[0]:(IV_OLDC[it.c]!==undefined?IV_OLDC[it.c]:3)});d.iv=2}})}
 var KEY="yonkeshawarma_v1",S={days:{}},cur="",tmp=null,tabN="s",filter="all",orderTotal=0,expType="out";
 
 function $(id){return document.getElementById(id)}
@@ -767,6 +782,7 @@ function save(){try{stampCoh()}catch(e){}try{localStorage.setItem(KEY,JSON.strin
 function load(){
   try{S=JSON.parse(localStorage.getItem(KEY))||{days:{}}}catch(e){S={days:{}}}
   if(!S.days)S.days={};
+  try{invFixAll()}catch(e){}
   try{ // bring over data saved by the older version
     var o=JSON.parse(localStorage.getItem("yonkeshawarma_v0")||"null");
     if(o&&!Object.keys(S.days).length&&o.inv){S.days[today()]={sales:o.day||{},money:o.money||0,order:o.order||{},inv:o.inv,petty:[]};save();}
@@ -778,7 +794,7 @@ function newDay(d){
   for(i=ks.length-1;i>=0;i--)if(ks[i]<d){src=S.days[ks[i]].inv;break}
   if(!src)for(i=0;i<ks.length;i++)if(ks[i]>d){src=S.days[ks[i]].inv;break}
   if(!src)src=DEFAULT.map(function(r,i){return{id:i,c:r[0],n:r[1],a:{t:r[2],s:r[3]},b:{t:r[4],s:r[5]}}});
-  return{sales:{},money:0,order:{},petty:[],duty:"",lx:JSON.parse(JSON.stringify(lxOf(S.days[ks.filter(function(k){return k<d}).pop()]||{}))),inv:JSON.parse(JSON.stringify(src))};
+  return{iv:2,sales:{},money:0,order:{},petty:[],duty:"",lx:JSON.parse(JSON.stringify(lxOf(S.days[ks.filter(function(k){return k<d}).pop()]||{}))),inv:JSON.parse(JSON.stringify(src))};
 }
 function V(){ // read the chosen date (nothing is stored until something changes)
   if(S.days[cur])return S.days[cur];
