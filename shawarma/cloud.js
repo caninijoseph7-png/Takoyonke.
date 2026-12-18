@@ -267,7 +267,7 @@ async function pull(){
   (r.data||[]).forEach(function(row){
     var k=row.day,loc=S.days[k],lh=loc?hash(JSON.stringify(loc)):null,ch2=hash(JSON.stringify(row.data));
     if(loc&&sync[k]!==lh)return;            // unsent local changes win; they will be pushed
-    if(lh!==ch2){S.days[k]=row.data;ch=true}
+    if(lh!==ch2){try{if(window.invFix&&k>=today())invFix(row.data)}catch(e){}S.days[k]=row.data;ch=true}
     sync[k]=ch2;
   });
   /* a day the owner deleted on the server: remove it here too (only if nothing unsent on this phone) */
@@ -454,7 +454,7 @@ function mshift(ym,d){var t=new Date(+ym.slice(0,4),+ym.slice(5,7)-1+d,1);return
 function mrange(ym){return[ym+"-01",ym+"-"+pad(new Date(+ym.slice(0,4),+ym.slice(5,7),0).getDate())]}
 function bc(id){var i=OW.br.findIndex(function(b){return b.id===id});return BC[(i<0?0:i)%BC.length]}
 function bn(id){return BN[id]||id}
-function put(a){(a||[]).forEach(function(r){OW.rec[r.branch_id+"|"+r.day]=r})}
+function put(a){(a||[]).forEach(function(r){try{if(r.data&&window.invFix)invFix(r.data)}catch(e){}OW.rec[r.branch_id+"|"+r.day]=r})}
 function rows(a,b,id){var o=[],k,r;for(k in OW.rec){r=OW.rec[k];if(r.day>=a&&r.day<=b&&(id?r.branch_id===id:(OW.b==="all"?bizOK(r.branch_id):r.branch_id===OW.b)))o.push(r)}
   var ix=function(r){return OW.br.findIndex(function(x){return x.id===r.branch_id})};return o.sort(function(x,y){return x.day<y.day?1:x.day>y.day?-1:ix(x)-ix(y)})}
 function lastOf(id){var b=null,k;for(k in OW.rec){var r=OW.rec[k];if(r.branch_id===id&&(!b||r.day>b.day))b=r}return b}
