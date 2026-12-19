@@ -1,0 +1,335 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Yonke Shawarma + Takoyonke</title>
+<meta name="theme-color" content="#17110f">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700;9..144,800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bar:#17110f;--ysh:#e8892b;--yto:#e0a100;--tako:#d0222f;--txt:#fff;--s:.9;--ac:var(--ysh)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;background:var(--bar);overflow:hidden;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+#bar{position:fixed;top:0;left:0;right:0;z-index:5;display:flex;gap:8px;align-items:center;padding:calc(6px + env(safe-area-inset-top)) 10px 6px;background:var(--bar);border-bottom:2px solid var(--ac);transition:border-color .3s}
+#bar[data-cur=ysh]{--ac:var(--ysh)}#bar[data-cur=tako]{--ac:var(--tako)}#bar[data-cur=yto]{--ac:var(--yto)}
+#seg{position:relative;flex:1;min-width:0;display:grid;grid-template-columns:repeat(3,1fr);padding:3px;border-radius:12px;background:rgba(255,255,255,.07)}
+#seg .ind{position:absolute;top:3px;bottom:3px;left:3px;width:calc(33.333% - 2px);border-radius:9px;background:var(--ac);box-shadow:0 4px 10px -5px var(--ac);transition:transform .3s cubic-bezier(.4,0,.2,1),background .3s}
+#bar[data-cur=tako] .ind{transform:translateX(100%)}#bar[data-cur=yto] .ind{transform:translateX(200%)}
+#seg button{position:relative;z-index:1;display:grid;grid-template-columns:auto auto;align-content:center;justify-content:center;align-items:center;column-gap:5px;row-gap:1px;height:46px;min-width:0;padding:0 4px;border:0;border-radius:9px;background:none;color:rgba(255,255,255,.62);font:inherit;cursor:pointer;transition:color .2s}
+#seg button.on{color:#fff}
+#seg .dt{flex:none;width:7px;height:7px;border-radius:50%;background:var(--c);transition:background .2s}
+#seg button.on .dt{background:#fff}
+#seg [data-app=ysh]{--c:var(--ysh)}#seg [data-app=tako]{--c:var(--tako)}#seg [data-app=yto]{--c:var(--yto)}
+#seg b{font-size:12.5px;font-weight:700;letter-spacing:.01em;white-space:nowrap;line-height:1.15}
+#seg .bd{grid-column:1/-1;justify-self:center;max-width:100%;font-size:10.5px;font-weight:700;line-height:1.2;padding:2px 7px;border-radius:99px;background:rgba(0,0,0,.28);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#seg .bd:empty{display:none}
+#zm{flex:none;width:44px;height:46px;border:1px solid rgba(255,255,255,.12);border-radius:12px;background:rgba(255,255,255,.05);color:rgba(255,255,255,.75);font:inherit;font-size:11px;font-weight:700;cursor:pointer}
+#zm:active{background:rgba(255,255,255,.12)}
+#stage{position:fixed;left:0;right:0;bottom:0;top:var(--bh,52px);padding-bottom:env(safe-area-inset-bottom);background:#100c0a;overflow:hidden}
+#stage iframe{position:absolute;left:0;top:0;width:calc(100%/var(--s));height:calc((100% - env(safe-area-inset-bottom))/var(--s));transform-origin:0 0;transform:translateX(var(--tx,0px)) scale(var(--s));border:0;background:#fff;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .22s ease,transform .26s ease,visibility 0s .26s}
+#stage iframe.on{opacity:1;visibility:visible;pointer-events:auto;z-index:1;transition:opacity .22s ease,transform .26s ease}
+#f-ysh{--tx:-16px}#f-tako{--tx:16px}#f-yto{--tx:16px}#stage iframe.on{--tx:0px}
+@media (prefers-reduced-motion:reduce){#seg .ind,#stage iframe{transition:none!important}}
+#ld{position:absolute;inset:0;display:grid;place-items:center;color:rgba(255,255,255,.6);font-size:13px;z-index:0}
+#gate{position:fixed;inset:0;z-index:20;overflow:auto;-webkit-overflow-scrolling:touch;background:radial-gradient(70% 45% at 100% 100%,rgba(240,191,90,.28),transparent 70%),linear-gradient(#f8f3ec,#f3ebe1);color:#201819;font-family:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;text-align:center}
+#gate[hidden]{display:none}
+.gh{position:relative;border-radius:0 0 36px 36px;padding:calc(30px + env(safe-area-inset-top)) 20px 22px;background:linear-gradient(200deg,#c9303f 0%,#7e1021 42%,#1a0a0c 100%);box-shadow:0 22px 40px -26px rgba(163,15,29,.7)}
+.gh::before{content:"";position:absolute;inset:0;border-radius:0 0 36px 36px;opacity:.13;pointer-events:none;background:radial-gradient(circle at 50% 100%,transparent 0 9px,#fff 10px 11px,transparent 12px 17px,#fff 18px 19px,transparent 20px) 0 0/38px 19px}
+.gh>*{position:relative;z-index:1}
+.coin{--cs:clamp(80px,24vw,96px);width:var(--cs);height:var(--cs);margin:0 auto;perspective:700px}
+.spin{position:relative;width:100%;height:100%;transform-style:preserve-3d;animation:spin 12s linear infinite}
+.spin img{position:absolute;inset:0;width:100%;height:100%;border-radius:24%;object-fit:contain;backface-visibility:hidden;-webkit-backface-visibility:hidden;border:3px solid #f2b84b;background:#fff;box-shadow:0 0 0 3px rgba(255,255,255,.9),0 0 0 5px rgba(240,191,90,.9),0 16px 28px -10px rgba(0,0,0,.6);transform:rotateY(calc(var(--i)*90deg)) translateZ(calc(var(--cs)/2))}
+@keyframes spin{to{transform:rotateY(-360deg)}}@media(prefers-reduced-motion:reduce){.spin{animation-duration:30s}}
+@media(min-width:900px){.gh{padding-top:30px}}@media(max-height:640px){.gh{padding-top:calc(16px + env(safe-area-inset-top));padding-bottom:16px}.coin{--cs:68px}.gh h1{margin-top:10px;font-size:24px}#gf{margin-top:14px}}
+#gate{-webkit-text-size-adjust:100%;text-size-adjust:100%;touch-action:manipulation;overscroll-behavior:contain}
+
+@keyframes gUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.gh h1{font-family:Fraunces,"Playfair Display",Georgia,"Times New Roman",serif;font-weight:800;font-size:clamp(26px,8vw,31px);letter-spacing:.32em;text-indent:.32em;margin:16px 0 0;color:#fff;animation:gUp .6s .08s both}
+.gh h1::after{content:"";display:block;width:44px;height:3px;border-radius:3px;margin:10px auto 0;background:#f0bf5a}
+#gf{width:calc(100% - 32px);max-width:380px;margin:20px auto 22px;display:flex;flex-direction:column;gap:10px;padding:15px;background:#fffdfa;border:1px solid #ece1d3;border-radius:26px;box-shadow:0 12px 30px -18px rgba(70,20,20,.45),0 28px 50px -30px rgba(163,15,29,.45);animation:gUp .6s .16s both}
+#gt{display:flex;gap:4px;padding:4px;background:#faf4ec;border:1px solid #ece1d3;border-radius:999px}
+#gt button{flex:1;height:40px;border:0;border-radius:999px;background:transparent;color:#7b6f6f;font:inherit;font-size:14px;font-weight:700;cursor:pointer;transition:.2s}
+#gt button.on{background:linear-gradient(135deg,#e5313d,#a30f1d);color:#fff;box-shadow:0 10px 18px -10px rgba(208,34,47,.85)}
+#gf input,#gf select{font:inherit;font-size:16px;height:48px;width:100%;padding:0 16px;border:1.5px solid #ece1d3;border-radius:15px;background:#faf4ec;color:#201819;outline:0;transition:border-color .2s,box-shadow .2s,background .2s}
+#gf input::placeholder{color:#7b6f6f;opacity:.85}
+#gf input:focus,#gf select:focus{border-color:#d0222f;background:#fff;box-shadow:0 0 0 4px rgba(208,34,47,.13)}
+#gf input[hidden],#gf select[hidden]{display:none}
+#go{font:inherit;font-size:16px;font-weight:800;letter-spacing:.02em;height:52px;margin-top:2px;border:0;border-radius:17px;background:linear-gradient(135deg,#e5313d,#a30f1d);color:#fff;cursor:pointer;box-shadow:0 16px 24px -14px rgba(208,34,47,.9);transition:transform .1s}
+#go:active{transform:scale(.985)}#go:disabled{opacity:.6}
+#gf .ln{align-self:center;background:none;border:0;border-bottom:1.5px dashed #7b6f6f;border-radius:0;padding:6px 10px;margin:2px 0 0;font:inherit;font-size:14px;font-weight:600;color:#7b6f6f;cursor:pointer}
+#gf .ln[hidden]{display:none}
+#gnote{margin:0;font-size:13px;line-height:1.45;color:#7b6f6f}
+#gnote[hidden]{display:none}
+#gof{margin:0;padding:8px 12px;border-radius:14px;background:#fff3d6;color:#7a5600;font-size:12.5px;font-weight:600;line-height:1.4}
+#gof[hidden]{display:none}
+#gm{margin:0;min-height:0;font-size:13.5px;font-weight:600;color:#b81e36}
+#gm:empty{display:none}
+</style>
+</head>
+<body>
+<div id="gate" hidden>
+<header class="gh">
+<div class="coin"><div class="spin"><img style="--i:0" src="apple-touch-icon.png" alt="Yonke"><img style="--i:1" src="shawarma/icon-192.png" alt="Yonke Shawarma"><img style="--i:2" src="takoyonke/icon-192.png" alt="Takoyonke"><img style="--i:3" src="yonketato/icon-192.png" alt="Yonketato"></div></div>
+<h1>YONKE</h1>
+</header>
+<form id="gf">
+<div id="gt"><button type="button" id="t1" class="on">Log in</button><button type="button" id="t2">Register</button></div>
+<p id="gof" hidden>You are offline. You can still log in or register. Everything uploads when you are back online.</p>
+<p id="gnote" hidden></p>
+<input id="gn" placeholder="Full name" hidden>
+<input id="gk" placeholder="Setup key" autocapitalize="none" hidden>
+<input id="gu" placeholder="Username" autocapitalize="none" autocomplete="username">
+<input id="gp" type="password" placeholder="Password" autocomplete="current-password">
+<select id="gb" aria-label="Branch" hidden></select>
+<button type="submit" id="go">Log in</button>
+<p id="gm"></p>
+<button type="button" class="ln" id="mo">Owner first-time setup</button>
+<button type="button" class="ln" id="mb" hidden>Back to log in</button>
+</form></div>
+<div id="bar" data-cur="ysh">
+  <div id="seg" role="tablist" aria-label="Switch app"><i class="ind"></i>
+    <button type="button" role="tab" data-app="ysh"><i class="dt"></i><b>Shawarma</b><span class="bd" id="sy" title="Today's sales"></span></button>
+    <button type="button" role="tab" data-app="tako"><i class="dt"></i><b>Takoyonke</b><span class="bd" id="st" title="Today's sales"></span></button>
+    <button type="button" role="tab" data-app="yto"><i class="dt"></i><b>Yonketato</b><span class="bd" id="sp" title="Today's sales"></span></button>
+  </div>
+  <button type="button" id="zm" title="Display size" aria-label="Display size">90%</button>
+</div>
+<div id="stage">
+  <div id="ld">Loading...</div>
+  <iframe id="f-ysh" title="Yonke Shawarma" data-src="shawarma/index.html"></iframe>
+  <iframe id="f-tako" title="Takoyonke" data-src="takoyonke/index.html"></iframe>
+  <iframe id="f-yto" title="Yonketato" data-src="yonketato/index.html"></iframe>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.58.0/dist/umd/supabase.min.js"></script>
+<script src="config.js"></script>
+<script>
+(function(){
+var APPS={ysh:{url:"shawarma/index.html",store:"yonkeshawarma_v1",label:"Yonke Shawarma"},tako:{url:"takoyonke/index.html",store:"takoyonke_v3",label:"Takoyonke"},yto:{url:"yonketato/index.html",store:"yonketato_v1",label:"Yonketato"}};
+var ORDER=["ysh","tako","yto"],cur="ysh";
+function $(id){return document.getElementById(id)}
+function ls(k){try{return localStorage.getItem(k)}catch(e){return null}}
+function lset(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+function lrm(k){try{localStorage.removeItem(k)}catch(e){}}
+function pj(s){try{return JSON.parse(s)}catch(e){return null}}
+function pad(n){return String(n).padStart(2,"0")}
+function today(){var d=new Date();return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())}
+function peso(n){return "\u20b1"+Number(n).toLocaleString("en-PH",{maximumFractionDigits:2})}
+
+/* size the stage under the bar */
+function fit(){$("stage").style.setProperty("--bh",$("bar").offsetHeight+"px")}
+window.addEventListener("resize",fit);fit();
+/* display size: the whole app inside can be shown a little smaller */
+var SC=[1,.9,.8],si=SC.indexOf(+ls("hub_scale"));if(si<0)si=1;
+function setScale(){document.documentElement.style.setProperty("--s",SC[si]);$("zm").textContent=Math.round(SC[si]*100)+"%"}
+$("zm").onclick=function(){si=(si+1)%SC.length;lset("hub_scale",SC[si]);setScale()};setScale();
+
+/* load an app once, keep it alive so switching is instant */
+var loaded={};
+function load(a){if(loaded[a])return;loaded[a]=1;var f=$("f-"+a);f.src=f.dataset.src}
+function reload(a){var f=$("f-"+a);if(loaded[a]&&f.contentWindow){try{f.contentWindow.location.reload()}catch(e){f.src=f.dataset.src}}}
+function show(a,noSave){
+  cur=a;load(a);$("bar").dataset.cur=a;
+  ORDER.forEach(function(x){$("f-"+x).classList.toggle("on",x===a);var b=document.querySelector('#bar [data-app="'+x+'"]');b.classList.toggle("on",x===a);b.setAttribute("aria-selected",x===a)});
+  document.title=APPS[a].label;
+  if(!noSave){lset("hub_last",a);try{history.replaceState(null,"","#"+(a==="ysh"?"shawarma":a==="yto"?"yonketato":"takoyonke"))}catch(e){}}
+}
+$("bar").addEventListener("click",function(e){var b=e.target.closest("[data-app]");if(b)show(b.dataset.app)});
+/* the app that is open loads first, the other one loads quietly in the background */
+function start(){
+  var h=location.hash.replace("#","").toLowerCase(),a=ls("hub_last");
+  if(h==="shawarma"||h==="ysh")a="ysh";else if(h==="takoyonke"||h==="tako")a="tako";else if(h==="yonketato"||h==="yto")a="yto";
+  if(ORDER.indexOf(a)<0)a="ysh";
+  cur=a;syncInit();
+  if(signedIn())open_();else gate();
+}
+function signedIn(){return ORDER.some(function(a){return who(a+"_me")&&!ls(a+"_out")})}
+function open_(){
+  /* employees work in Takoyonke only; the owner keeps the app they were on */
+  var mp=pj(ls("tako_me"))||pj(ls("ysh_me"))||pj(ls("yto_me"));if(mp&&mp.role==="staff")cur="tako";
+  $("gate").hidden=true;tc("#17110f");var a=cur;show(a,true);fit();
+  var f=$("f-"+a);f.addEventListener("load",function(){$("ld").style.display="none";setTimeout(function(){ORDER.forEach(function(x,i){if(x!==a)setTimeout(function(){load(x)},i*400)})},700)},{once:true});
+  setTimeout(function(){$("ld").style.display="none"},4000);
+}
+
+/* the single YONKE log in: works online AND offline (same method as the apps inside) */
+var LIB="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.58.0/dist/umd/supabase.min.js";
+var C=window.TAKO_CONFIG||{},sb=null,mode="in";
+function b64(a){return btoa(String.fromCharCode.apply(null,new Uint8Array(a)))}
+function unb(s){return Uint8Array.from(atob(s),function(c){return c.charCodeAt(0)})}
+function netErr(e){return!!e&&(e.name==="AuthRetryableFetchError"||!e.status||e.status>=500)}
+function limit(p){return Promise.race([p,new Promise(function(res){setTimeout(function(){res({data:{},error:{name:"AuthRetryableFetchError"}})},8000)})])}
+function loadLib(){return new Promise(function(res){if(window.supabase)return res(true);var t=document.createElement("script");t.src=LIB;t.onload=function(){res(!!window.supabase)};t.onerror=function(){res(false)};document.head.appendChild(t)})}
+async function client(){
+  if(sb)return sb;
+  if(!window.supabase&&navigator.onLine)await loadLib();
+  if(window.supabase&&C.url){try{sb=window.supabase.createClient(C.url,C.key)}catch(e){sb=null}}
+  return sb;
+}
+client();
+function msg(t){$("gm").textContent=t}
+function offNote(){var n=$("gof");if(n)n.hidden=navigator.onLine}
+window.addEventListener("online",function(){offNote();if(!$("gate").hidden)branches()});window.addEventListener("offline",offNote);
+function setMode(m){
+  mode=m;msg("");offNote();
+  $("gt").hidden=m==="own";$("t1").classList.toggle("on",m==="in");$("t2").classList.toggle("on",m==="up");
+  $("gn").hidden=$("gb").hidden=m!=="up";$("gk").hidden=m!=="own";$("gu").hidden=m==="own";
+  $("gp").placeholder=m==="up"?"Password (at least 6 characters)":m==="own"?"Choose the owner password":"Password";
+  $("gu").placeholder=m==="up"?"Username (letters / numbers)":"Username";
+  $("gp").autocomplete=m==="in"?"current-password":"new-password";
+  var n=$("gnote");n.hidden=m==="in";
+  n.innerHTML=m==="up"?"Employee registration. Choose the branch you start in.":"<b>Owner first-time setup</b><br>Do this once. Your username will be <b>owner</b>.";
+  $("go").textContent=m==="up"?"Create account":m==="own"?"Create owner account":"Log in";
+  $("mo").hidden=m!=="in";$("mb").hidden=m!=="own";
+  if(m==="up")branches();
+}
+function fillBranches(list){var keep=$("gb").value;$("gb").innerHTML="";list.forEach(function(b){$("gb").add(new Option("Branch: "+b.name,b.id))});if(keep)$("gb").value=keep}
+/* the branch list is saved for every app, so Register also works offline after one online visit */
+function branches(){
+  var cached=pj(ls("tako_branches"))||pj(ls("ysh_branches"))||pj(ls("yto_branches"))||[];
+  if(cached.length)fillBranches(cached);
+  client().then(function(c){
+    if(!c||!navigator.onLine){if(!cached.length)msg("Connect to the internet once to load the branches.");return}
+    c.from("branches").select("*").order("sort").then(function(r){
+      if(r.error||!r.data||!r.data.length){if(!cached.length)msg("Connect to load the branches.");return}
+      ORDER.forEach(function(a){lset(a+"_branches",JSON.stringify(r.data))});
+      fillBranches(r.data)},function(){if(!cached.length)msg("Connect to load the branches.")})});
+}
+$("t1").onclick=function(){setMode("in")};
+$("t2").onclick=function(){setMode("up")};
+$("mo").onclick=function(){setMode("own")};
+$("mb").onclick=function(){setMode("in")};
+
+/* ---- accounts kept on this phone (password hash + a sealed copy to upload later) ---- */
+function accts(a){return pj(ls(a+"_accts"))||{}}
+function setAcct(a,u,x){var o=accts(a);if(x)o[u]=x;else delete o[u];lset(a+"_accts",JSON.stringify(o))}
+function known(u){for(var i=0;i<ORDER.length;i++){var e=accts(ORDER[i])[u];if(e&&e.hash&&e.profile)return e}return null}
+async function phash(p,salt){var k=await crypto.subtle.importKey("raw",new TextEncoder().encode(p),"PBKDF2",false,["deriveBits"]);
+  return b64(await crypto.subtle.deriveBits({name:"PBKDF2",hash:"SHA-256",salt:unb(salt),iterations:150000},k,256))}
+/* each app has its own non-exportable key; the hub uses the same ones so the app can upload the password later */
+function vkey(a){return new Promise(function(res,rej){var o=indexedDB.open(a+"_vault",1);
+  o.onupgradeneeded=function(){o.result.createObjectStore("k")};o.onerror=function(){rej(o.error)};
+  o.onsuccess=async function(){var db=o.result,st=db.transaction("k","readwrite").objectStore("k"),g=st.get(1);
+    g.onsuccess=async function(){if(g.result){res(g.result);return}
+      var fresh=await crypto.subtle.generateKey({name:"AES-GCM",length:256},false,["encrypt","decrypt"]);
+      var st2=db.transaction("k","readwrite").objectStore("k"),g2=st2.get(1);
+      g2.onsuccess=function(){if(g2.result)res(g2.result);else{st2.put(fresh,1);res(fresh)}};g2.onerror=function(){rej(g2.error)}};
+    g.onerror=function(){rej(g.error)}}})}
+async function seal(a,p){var iv=crypto.getRandomValues(new Uint8Array(12));return{iv:b64(iv),d:b64(await crypto.subtle.encrypt({name:"AES-GCM",iv:iv},await vkey(a),new TextEncoder().encode(p)))}}
+/* save the account in every app. waiting=true for accounts created offline (password is sealed until the app is online) */
+async function rememberAll(u,p,profile,waiting){
+  var salt=b64(crypto.getRandomValues(new Uint8Array(16))),hash=await phash(p,salt);
+  for(var i=0;i<ORDER.length;i++){var a=ORDER[i];setAcct(a,u,{salt:salt,hash:hash,profile:profile,wait:waiting?await seal(a,p):null})}
+}
+function finish(profile){
+  ORDER.forEach(function(a){lset(a+"_me",JSON.stringify(profile));lrm(a+"_out")});
+  $("gp").value="";setMode("in");open_();
+}
+/* log in with the password hash saved on this phone. returns ok | bad | none */
+async function phoneLogin(u,p){
+  var x=null,wrong=false;
+  for(var i=0;i<ORDER.length&&!x;i++){var e=accts(ORDER[i])[u];
+    if(e&&e.salt&&e.hash&&e.profile){if(await phash(p,e.salt)===e.hash)x=e;else wrong=true}}
+  if(!x)return wrong?"bad":"none";
+  for(var j=0;j<ORDER.length;j++){var a=ORDER[j],y=accts(a)[u]||{salt:x.salt,hash:x.hash};
+    y.salt=x.salt;y.hash=x.hash;y.profile=x.profile;if(!y.wait)y.wait=await seal(a,p);setAcct(a,u,y)}
+  finish(x.profile);return"ok";
+}
+async function profileOf(c,id){return limit(c.from("profiles").select("*").eq("id",id).maybeSingle())}
+async function doIn(u,p){
+  /* an account already used on this phone logs in instantly, with or without signal; the apps verify it with the server in the background */
+  if(u!=="owner"&&known(u)&&(await phoneLogin(u,p))==="ok")return;
+  var c=await client();
+  if(c&&navigator.onLine){
+    var r=await limit(c.auth.signInWithPassword({email:u+"@takoyonke.app",password:p}));
+    if(!r.error){
+      var q=await profileOf(c,r.data.user.id);
+      if(!q.error&&q.data&&q.data.id){await rememberAll(u,p,q.data,false);finish(q.data);return}
+      if(!q.error){msg("Profile not found. Ask the owner.");return}
+    }else if(!netErr(r.error)){
+      var k=known(u);if(!(k&&k.profile.local)){msg("Wrong username or password.");return}
+    }
+  }
+  var res=await phoneLogin(u,p);
+  if(res==="ok")return;
+  msg(res==="bad"?"Wrong username or password.":(c&&navigator.onLine)?"Could not log in. Check your connection and try again.":"This account has not been used on this phone yet. Connect to the internet once to log in.");
+}
+async function doUp(u,p){
+  var name=$("gn").value.trim(),b=$("gb").value;
+  if(!name||!u){msg("Enter your name and a username.");return}
+  if(u==="owner"){msg("That username is reserved.");return}
+  if(!b){msg("Connect to the internet once to load the branches.");return}
+  var c=await client();
+  if(c&&navigator.onLine){
+    var r=await limit(c.auth.signUp({email:u+"@takoyonke.app",password:p,options:{data:{full_name:name,branch_id:b}}}));
+    if(!r.error){
+      if(!r.data.session){msg("Account created. Now log in.");setMode("in");return}
+      var q=await profileOf(c,r.data.user.id);
+      if(!q.error&&q.data&&q.data.id){await rememberAll(u,p,q.data,false);finish(q.data);return}
+      msg("Account created. Now log in.");setMode("in");return;
+    }
+    if(!netErr(r.error)){msg(/already/i.test(r.error.message||"")?"That username is taken.":"Could not register. Try another username.");return}
+  }
+  /* offline: the account is created on this phone and uploaded automatically when the phone is online */
+  if(known(u)){msg("That username is taken.");return}
+  var prof={id:"local:"+u,username:u,full_name:name,branch_id:b,role:"staff",approved:true,local:true};
+  await rememberAll(u,p,prof,true);finish(prof);
+}
+async function doOwn(p){
+  var k=$("gk").value.trim();
+  if(!k){msg("Enter the setup key.");return}
+  var c=await client();
+  if(!(c&&navigator.onLine)){msg("Owner setup is done once, while connected.");return}
+  var r=await limit(c.auth.signUp({email:"owner@takoyonke.app",password:p,options:{data:{full_name:"Owner",owner_key:k}}}));
+  if(r.error&&netErr(r.error)){msg("No connection. Try again.");return}
+  if(r.error||!r.data.session){msg("Wrong setup key, or the owner already exists. Use Log in.");return}
+  var q=await profileOf(c,r.data.user.id);
+  if(!q.error&&q.data&&q.data.id){await rememberAll("owner",p,q.data,false);finish(q.data);return}
+  msg("Owner created. Now log in as owner.");setMode("in");
+}
+$("gf").onsubmit=async function(e){
+  e.preventDefault();
+  var u=mode==="own"?"owner":$("gu").value.toLowerCase().replace(/[^a-z0-9._]/g,""),p=$("gp").value;
+  if(!u||p.length<6){msg("Enter a username and a password of 6 or more characters.");return}
+  msg("Please wait...");$("go").disabled=true;
+  try{if(mode==="in")await doIn(u,p);else if(mode==="up")await doUp(u,p);else await doOwn(p)}
+  catch(x){msg("Something went wrong. Please try again.")}
+  finally{$("go").disabled=false}
+};
+function tc(c){var m=document.querySelector('meta[name="theme-color"]');if(m)m.content=c}
+function gate(){$("gate").hidden=false;tc("#9d1329");setMode("in");if(navigator.onLine)branches()} /* branch list is saved as soon as the login screen opens online, so Register works offline later */
+
+/* one login for both apps: signing in, switching account or signing out in one app follows in the other */
+function who(k){var o=pj(ls(k));return o&&o.id?String(o.id):null}
+function syncInit(){
+  ORDER.forEach(function(a){ORDER.forEach(function(o){
+    if(o!==a&&who(a+"_me")&&!ls(a+"_out")&&!who(o+"_me"))lrm(o+"_out")})})
+}
+window.addEventListener("storage",function(e){
+  var m=e.key&&e.key.match(/^(tako|ysh|yto)_(me|out)$/);if(!m)return;
+  var a=m[1],os=ORDER.filter(function(z){return z!==a});
+  if(m[2]==="out"&&e.newValue){
+    os.forEach(function(o){lset(o+"_out","1");lrm(o+"_me")});location.reload();
+  }else if(m[2]==="me"&&e.newValue){
+    os.forEach(function(o){var x=who(a+"_me"),y=who(o+"_me");
+      if(x&&x!==y){lrm(o+"_out");lrm(o+"_me");reload(o)}});
+  }
+});
+
+/* today's sales on each button (read from each app's own saved data on this phone) */
+function badge(a,id){
+  var m=pj(ls(a+"_me")),s=pj(ls(APPS[a].store+(m&&m.branch_id?"_"+m.branch_id:""))),d=s&&s.days&&s.days[today()],el=$(id);
+  el.textContent=d&&d.money?peso(d.money):"";
+}
+function badges(){badge("ysh","sy");badge("tako","st");badge("yto","sp")}
+badges();setInterval(badges,4000);
+document.addEventListener("visibilitychange",function(){if(!document.hidden)badges()});
+
+if("serviceWorker" in navigator&&/^https?:/.test(location.protocol)){navigator.serviceWorker.register("sw.js").catch(function(){})}
+start();
+})();
+</script>
+</body>
+</html>
